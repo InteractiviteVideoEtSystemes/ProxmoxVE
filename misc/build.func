@@ -2898,12 +2898,8 @@ advanced_settings() {
     # STEP 22: Keyctl Support (Docker/systemd)
     # ═══════════════════════════════════════════════════════════════════════════
     22)
-      # Keyctl is always required for unprivileged containers — skip dialog
-      if [[ "$_ct_type" == "1" ]]; then
-        _enable_keyctl="1"
-        ((STEP++))
-        continue
-      fi
+      # IVES_PATCH_MARKER: keyctl is opt-in (var_keyctl, default 0), even for
+      # unprivileged containers; only Docker-style workloads need it.
 
       local keyctl_default_flag="--defaultno"
       [[ "$_enable_keyctl" == "1" ]] && keyctl_default_flag=""
@@ -4503,8 +4499,9 @@ build_container() {
     FEATURES="nesting=1"
   fi
 
-  # Keyctl for unprivileged containers (needed for Docker)
-  if [ "$CT_TYPE" == "1" ]; then
+  # IVES_PATCH_MARKER: keyctl only on request (var_keyctl=1); the feature exists
+  # for unprivileged containers only.
+  if [ "$CT_TYPE" == "1" ] && [ "${ENABLE_KEYCTL:-0}" == "1" ]; then
     [ -n "$FEATURES" ] && FEATURES="$FEATURES,"
     FEATURES="${FEATURES}keyctl=1"
   fi
