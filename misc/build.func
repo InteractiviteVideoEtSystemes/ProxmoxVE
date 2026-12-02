@@ -221,6 +221,12 @@ if declare -f pve_check >/dev/null 2>&1; then
       ives_pve6_confirm "$ver"
       return 0
     fi
+    # Upstream only allows the 9.x minors it has validated. Ask it first (in a
+    # subshell, since it exits), so its verdict still wins once it catches up.
+    if [[ "$ver" =~ ^9\. ]] && ! (ives_pve_check_upstream) >/dev/null 2>&1; then
+      msg_warn "Proxmox VE ${ver} : plus récent que les versions 9.x validées par le framework amont, accepté."
+      return 0
+    fi
     ives_pve_check_upstream
   }
 fi
